@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hotéis.com – Nova Reserva</title>
+    <link rel="stylesheet" th:href="@{/css/estilo.css}">
+</head>
+<body>
+
+<nav class="navbar">
+    <a href="/dashboard" class="logo">HOTÉIS<span>.com</span></a>
+    <nav>
+        <a href="/dashboard">Dashboard</a>
+        <a href="/hospedes">Hóspedes</a>
+        <a href="/quartos">Quartos</a>
+        <a href="/reservas">Reservas</a>
+    </nav>
+</nav>
+
+<div class="layout">
+    <div class="sidebar">
+        <p class="sidebar-titulo">Menu</p>
+        <a href="/dashboard"><span class="icone">🏠</span> Dashboard</a>
+        <p class="sidebar-titulo">Cadastros</p>
+        <a href="/hospedes"><span class="icone">👤</span> Hóspedes</a>
+        <a href="/quartos"><span class="icone">🛏️</span> Quartos</a>
+        <p class="sidebar-titulo">Operações</p>
+        <a href="/reservas"><span class="icone">📋</span> Reservas</a>
+        <a href="/reservas/nova" class="ativo"><span class="icone">➕</span> Nova Reserva</a>
+    </div>
+
+    <div class="conteudo">
+        <div class="pagina-header">
+            <div>
+                <h1 class="pagina-titulo">Nova Reserva</h1>
+                <p class="pagina-subtitulo">Preencha os dados da reserva</p>
+            </div>
+            <a href="/reservas" class="btn btn-secundario">← Voltar</a>
+        </div>
+
+        <div th:if="${erro}" class="mensagem erro">
+            ❌ <span th:text="${erro}"></span>
+        </div>
+
+        <div class="card-form">
+            <form th:action="@{/reservas/salvar}"
+                  th:object="${reserva}" method="post">
+
+                <div class="campo">
+                    <label for="hospede.id">Hóspede</label>
+                    <select id="hospede.id" name="hospede.id">
+                        <option value="">Selecione um hóspede</option>
+                        <option th:each="hospede : ${hospedes}"
+                                th:value="${hospede.id}"
+                                th:text="${hospede.nome} + ' – ' + ${hospede.cpf}">
+                        </option>
+                    </select>
+                </div>
+
+                <div class="campo">
+                    <label for="quarto.id">Quarto disponível</label>
+                    <select id="quarto.id" name="quarto.id">
+                        <option value="">Selecione um quarto</option>
+                        <option th:each="quarto : ${quartos}"
+                                th:value="${quarto.id}"
+                                th:text="'Quarto ' + ${quarto.numero} + ' – ' + ${quarto.tipo} + ' – R$ ' + ${quarto.precoPorNoite} + '/noite'">
+                        </option>
+                    </select>
+                </div>
+
+                <div class="campo">
+                    <label for="checkIn">Data de Check-in</label>
+                    <input type="date" id="checkIn" th:field="*{checkIn}">
+                    <span class="erro-campo"
+                          th:if="${#fields.hasErrors('checkIn')}"
+                          th:errors="*{checkIn}"></span>
+                </div>
+
+                <div class="campo">
+                    <label for="checkOut">Data de Check-out</label>
+                    <input type="date" id="checkOut" th:field="*{checkOut}">
+                    <span class="erro-campo"
+                          th:if="${#fields.hasErrors('checkOut')}"
+                          th:errors="*{checkOut}"></span>
+                </div>
+
+                <button type="submit" class="btn btn-primario btn-full"
+                        onclick="return validarReserva()">
+                    Confirmar Reserva
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script src="/js/validacao.js"></script>
+</body>
+</html>

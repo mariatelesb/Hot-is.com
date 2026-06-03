@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hotéis.com – Hóspedes</title>
+    <link rel="stylesheet" th:href="@{/css/estilo.css}">
+</head>
+<body>
+
+<nav class="navbar">
+    <a href="/dashboard" class="logo">HOTÉIS<span>.com</span></a>
+    <nav>
+        <a href="/dashboard">Dashboard</a>
+        <a href="/hospedes">Hóspedes</a>
+        <a href="/quartos">Quartos</a>
+        <a href="/reservas">Reservas</a>
+    </nav>
+</nav>
+
+<div class="layout">
+    <div class="sidebar">
+        <p class="sidebar-titulo">Menu</p>
+        <a href="/dashboard"><span class="icone">🏠</span> Dashboard</a>
+        <p class="sidebar-titulo">Cadastros</p>
+        <a href="/hospedes" class="ativo"><span class="icone">👤</span> Hóspedes</a>
+        <a href="/quartos"><span class="icone">🛏️</span> Quartos</a>
+        <p class="sidebar-titulo">Operações</p>
+        <a href="/reservas"><span class="icone">📋</span> Reservas</a>
+        <a href="/reservas/nova"><span class="icone">➕</span> Nova Reserva</a>
+    </div>
+
+    <div class="conteudo">
+        <div class="pagina-header">
+            <div>
+                <h1 class="pagina-titulo">Hóspedes</h1>
+                <p class="pagina-subtitulo">Gerencie os hóspedes cadastrados</p>
+            </div>
+            <a href="/hospedes/novo" class="btn btn-primario">+ Novo Hóspede</a>
+        </div>
+
+        <div th:if="${sucesso}" class="mensagem sucesso">
+            ✅ <span th:text="${sucesso}"></span>
+        </div>
+        <div th:if="${erro}" class="mensagem erro">
+            ❌ <span th:text="${erro}"></span>
+        </div>
+
+        <div class="tabela-container">
+            <div class="tabela-header">
+                <span class="tabela-titulo">Lista de Hóspedes</span>
+            </div>
+            <table>
+                <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Nome</th>
+                    <th>E-mail</th>
+                    <th>Telefone</th>
+                    <th>CPF</th>
+                    <th>Ações</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${#lists.isEmpty(hospedes)}">
+                    <td colspan="6">
+                        <div class="empty-state">
+                            <div class="icone">👤</div>
+                            <p>Nenhum hóspede cadastrado ainda.</p>
+                            <a href="/hospedes/novo" class="btn btn-primario">Cadastrar hóspede</a>
+                        </div>
+                    </td>
+                </tr>
+                <tr th:each="hospede : ${hospedes}">
+                    <td th:text="${hospede.id}"></td>
+                    <td th:text="${hospede.nome}"></td>
+                    <td th:text="${hospede.email}"></td>
+                    <td th:text="${hospede.telefone}"></td>
+                    <td th:text="${hospede.cpf}"></td>
+                    <td>
+                        <div class="acoes">
+                            <a th:href="@{/hospedes/editar/{id}(id=${hospede.id})}"
+                               class="btn btn-secundario btn-pequeno">Editar</a>
+                            <a th:href="@{/hospedes/excluir/{id}(id=${hospede.id})}"
+                               class="btn btn-perigo btn-pequeno"
+                               onclick="return confirmarExclusao('Deseja excluir este hóspede?')">Excluir</a>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+            <div class="tabela-footer">
+                Total de <strong th:text="${#lists.size(hospedes)}">0</strong> hóspedes
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="/js/validacao.js"></script>
+</body>
+</html>

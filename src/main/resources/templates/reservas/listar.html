@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HotelSystem – Reservas</title>
+    <link rel="stylesheet" th:href="@{/css/estilo.css}">
+</head>
+<body>
+
+<nav class="navbar">
+    <a href="/dashboard" class="logo">HOTÉIS<span>.com</span></a>
+    <nav>
+        <a href="/dashboard">Dashboard</a>
+        <a href="/hospedes">Hóspedes</a>
+        <a href="/quartos">Quartos</a>
+        <a href="/reservas">Reservas</a>
+    </nav>
+</nav>
+
+<div class="layout">
+    <div class="sidebar">
+        <p class="sidebar-titulo">Menu</p>
+        <a href="/dashboard"><span class="icone">🏠</span> Dashboard</a>
+        <p class="sidebar-titulo">Cadastros</p>
+        <a href="/hospedes"><span class="icone">👤</span> Hóspedes</a>
+        <a href="/quartos"><span class="icone">🛏️</span> Quartos</a>
+        <p class="sidebar-titulo">Operações</p>
+        <a href="/reservas" class="ativo"><span class="icone">📋</span> Reservas</a>
+        <a href="/reservas/nova"><span class="icone">➕</span> Nova Reserva</a>
+    </div>
+
+    <div class="conteudo">
+        <div class="pagina-header">
+            <div>
+                <h1 class="pagina-titulo">Reservas</h1>
+                <p class="pagina-subtitulo">Gerencie as reservas do hotel</p>
+            </div>
+            <a href="/reservas/nova" class="btn btn-primario">+ Nova Reserva</a>
+        </div>
+
+        <div th:if="${sucesso}" class="mensagem sucesso">
+            ✅ <span th:text="${sucesso}"></span>
+        </div>
+        <div th:if="${erro}" class="mensagem erro">
+            ❌ <span th:text="${erro}"></span>
+        </div>
+
+        <div class="tabela-container">
+            <div class="tabela-header">
+                <span class="tabela-titulo">Lista de Reservas</span>
+            </div>
+            <table>
+                <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Hóspede</th>
+                    <th>Quarto</th>
+                    <th>Check-in</th>
+                    <th>Check-out</th>
+                    <th>Valor Total</th>
+                    <th>Status</th>
+                    <th>Ações</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${#lists.isEmpty(reservas)}">
+                    <td colspan="8">
+                        <div class="empty-state">
+                            <div class="icone">📋</div>
+                            <p>Nenhuma reserva cadastrada ainda.</p>
+                            <a href="/reservas/nova" class="btn btn-primario">Criar reserva</a>
+                        </div>
+                    </td>
+                </tr>
+                <tr th:each="reserva : ${reservas}">
+                    <td th:text="${reserva.id}"></td>
+                    <td th:text="${reserva.hospede != null ? reserva.hospede.nome : '-'}"></td>
+                    <td th:text="${reserva.quarto != null ? 'Quarto ' + reserva.quarto.numero : '-'}"></td>
+                    <td th:text="${reserva.checkIn}"></td>
+                    <td th:text="${reserva.checkOut}"></td>
+                    <td th:text="${reserva.valorTotal != null ? 'R$ ' + #numbers.formatDecimal(reserva.valorTotal, 1, 2) : '-'}"></td>
+                    <td>
+                        <span th:if="${reserva.status == 'RESERVADO'}" class="badge badge-reservado">RESERVADO</span>
+                        <span th:if="${reserva.status == 'CHECKIN'}" class="badge badge-checkin">CHECKIN</span>
+                        <span th:if="${reserva.status == 'CHECKOUT'}" class="badge badge-checkout">CHECKOUT</span>
+                        <span th:if="${reserva.status == 'CANCELADO'}" class="badge badge-cancelado">CANCELADO</span>
+                    </td>
+                    <td>
+                        <div class="acoes">
+                            <a th:if="${reserva.status == 'RESERVADO'}"
+                               th:href="@{/reservas/checkin/{id}(id=${reserva.id})}"
+                               class="btn btn-sucesso btn-pequeno"
+                               onclick="return confirmarCheckIn()">Check-in</a>
+
+                            <a th:if="${reserva.status == 'CHECKIN'}"
+                               th:href="@{/reservas/checkout/{id}(id=${reserva.id})}"
+                               class="btn btn-secundario btn-pequeno"
+                               onclick="return confirmarCheckOut()">Check-out</a>
+
+                            <a th:if="${reserva.status == 'RESERVADO'}"
+                               th:href="@{/reservas/cancelar/{id}(id=${reserva.id})}"
+                               class="btn btn-perigo btn-pequeno"
+                               onclick="return confirmarCancelamento()">Cancelar</a>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+            <div class="tabela-footer">
+                Total de <strong th:text="${#lists.size(reservas)}">0</strong> reservas
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="/js/validacao.js"></script>
+</body>
+</html>

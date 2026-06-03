@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hotéis.com – Dashboard</title>
+    <link rel="stylesheet" th:href="@{/css/estilo.css}">
+</head>
+<body>
+
+<nav class="navbar">
+    <a href="/dashboard" class="logo">HOTÉIS<span>.com</span></a>
+    <nav>
+        <a href="/dashboard">Dashboard</a>
+        <a href="/hospedes">Hóspedes</a>
+        <a href="/quartos">Quartos</a>
+        <a href="/reservas">Reservas</a>
+    </nav>
+</nav>
+
+<div class="layout">
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <p class="sidebar-titulo">Menu</p>
+        <a href="/dashboard" class="ativo">
+            <span class="icone">🏠</span> Dashboard
+        </a>
+        <p class="sidebar-titulo">Cadastros</p>
+        <a href="/hospedes">
+            <span class="icone">👤</span> Hóspedes
+        </a>
+        <a href="/quartos">
+            <span class="icone">🛏️</span> Quartos
+        </a>
+        <p class="sidebar-titulo">Operações</p>
+        <a href="/reservas">
+            <span class="icone">📋</span> Reservas
+        </a>
+        <a href="/reservas/nova">
+            <span class="icone">➕</span> Nova Reserva
+        </a>
+    </div>
+
+    <!-- Conteúdo -->
+    <div class="conteudo">
+        <div class="pagina-header">
+            <div>
+                <h1 class="pagina-titulo">Dashboard</h1>
+                <p class="pagina-subtitulo">Visão geral do hotel</p>
+            </div>
+        </div>
+
+        <!-- Mensagens -->
+        <div th:if="${sucesso}" class="mensagem sucesso">
+            ✅ <span th:text="${sucesso}"></span>
+        </div>
+        <div th:if="${erro}" class="mensagem erro">
+            ❌ <span th:text="${erro}"></span>
+        </div>
+
+        <!-- Cards de estatísticas -->
+        <div class="stats">
+            <div class="stat-card">
+                <div class="stat-icone">👤</div>
+                <div class="stat-numero" th:text="${totalHospedes}">0</div>
+                <div class="stat-label">Total de Hóspedes</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icone">🛏️</div>
+                <div class="stat-numero" th:text="${totalQuartos}">0</div>
+                <div class="stat-label">Total de Quartos</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icone">✅</div>
+                <div class="stat-numero" th:text="${quartosDisponiveis}">0</div>
+                <div class="stat-label">Quartos Disponíveis</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icone">📋</div>
+                <div class="stat-numero" th:text="${reservasAtivas}">0</div>
+                <div class="stat-label">Reservas Ativas</div>
+            </div>
+        </div>
+
+        <!-- Últimas reservas -->
+        <div class="tabela-container">
+            <div class="tabela-header">
+                <span class="tabela-titulo">Últimas Reservas</span>
+                <a href="/reservas/nova" class="btn btn-primario btn-pequeno">+ Nova Reserva</a>
+            </div>
+
+            <table>
+                <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Hóspede</th>
+                    <th>Quarto</th>
+                    <th>Check-in</th>
+                    <th>Check-out</th>
+                    <th>Valor</th>
+                    <th>Status</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${#lists.isEmpty(ultimasReservas)}">
+                    <td colspan="7">
+                        <div class="empty-state">
+                            <div class="icone">🏨</div>
+                            <p>Nenhuma reserva cadastrada ainda.</p>
+                            <a href="/reservas/nova" class="btn btn-primario">Criar primeira reserva</a>
+                        </div>
+                    </td>
+                </tr>
+                <tr th:each="reserva : ${ultimasReservas}">
+                    <td th:text="${reserva.id}"></td>
+                    <td th:text="${reserva.hospede.nome}"></td>
+                    <td th:text="'Quarto ' + ${reserva.quarto.numero}"></td>
+                    <td th:text="${reserva.checkIn}"></td>
+                    <td th:text="${reserva.checkOut}"></td>
+                    <td th:text="'R$ ' + ${#numbers.formatDecimal(reserva.valorTotal, 1, 2)}"></td>
+                    <td>
+                            <span th:class="'badge badge-' + ${reserva.status.toLowerCase()}"
+                                  th:text="${reserva.status}"></span>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+            <div class="tabela-footer">
+                Total de <strong th:text="${#lists.size(ultimasReservas)}">0</strong> reservas
+            </div>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>
